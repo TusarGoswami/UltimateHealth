@@ -3,7 +3,7 @@
     "name": "UltimateHealth",
     "slug": "UltimateHealth",
 
-    "version": "3.2.0",
+    "version": "3.3.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -93,7 +93,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.UltimateHealth",
-      "versionCode": 21
+      "versionCode": 59
     },
     "web": {
       "output": "single",

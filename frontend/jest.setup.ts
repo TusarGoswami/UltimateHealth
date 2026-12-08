@@ -1,5 +1,4 @@
 
-
 jest.mock('react-native-worklets', () => {
   return {
     makeShareableCloneRecursive: jest.fn(),
@@ -79,6 +78,19 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+jest.mock('expo-notifications', () => ({
+  setBadgeCountAsync: jest.fn(() => Promise.resolve(true)),
+  getBadgeCountAsync: jest.fn(() => Promise.resolve(0)),
+  setNotificationHandler: jest.fn(),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(() => Promise.resolve(null)),
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve()),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ data: 'mock-expo-push-token' })),
+}));
+
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(),
   setItemAsync: jest.fn(),
@@ -145,15 +157,16 @@ jest.mock('tamagui', () => {
   };
 });
 
-
+// Updated react-native-tts mock
 jest.mock('react-native-tts', () => ({
-  getInitStatus: jest.fn(() => Promise.resolve()),
-  setDefaultLanguage: jest.fn(() => Promise.resolve()),
-  setDefaultRate: jest.fn(),
-  setDefaultPitch: jest.fn(),
-  speak: jest.fn(() => Promise.resolve()),
-  stop: jest.fn(() => Promise.resolve()),
-  // voices() is called in ChatbotScreen, PodcastPlayer, ArticleScreen, MultiLanguageService
+  getInitStatus: jest.fn(() => Promise.resolve("success")),
+  requestInstallData: jest.fn(() => Promise.resolve("success")),
+  setDefaultLanguage: jest.fn(() => Promise.resolve("success")),
+  setDefaultVoice: jest.fn(() => Promise.resolve("success")),
+  setDefaultRate: jest.fn(() => Promise.resolve("success")),
+  setDefaultPitch: jest.fn(() => Promise.resolve("success")),
+  speak: jest.fn(() => "mock-utterance-id"),
+  stop: jest.fn(() => Promise.resolve(true)),
   voices: jest.fn(() => Promise.resolve([])),
   addEventListener: jest.fn(),
   removeEventListener: jest.fn(),

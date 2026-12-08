@@ -5,11 +5,32 @@ export const generateArticleStyles = (
   isDyslexiaMode: boolean,
   isDarkMode: boolean,
   articleFontSize: number,
+  isHighContrast = false,
 ) => {
-  const backgroundColor = isDarkMode ? '#121212' : (isDyslexiaMode ? '#FDF4E3' : '#FFFFFF');
-  const textColor = isDarkMode ? '#F8FAFC' : '#1A1A1A';
-  const headingColor = isDarkMode ? '#FFFFFF' : '#0F172A';
-  const linkColor = isDarkMode ? '#60A5FA' : '#0F52BA';
+  // High contrast wins over dark/dyslexia backgrounds: the issue's core
+  // use case is low-vision users reading articles.
+  const backgroundColor = isHighContrast
+    ? '#000000'
+    : isDarkMode
+      ? '#121212'
+      : isDyslexiaMode
+        ? '#FDF4E3'
+        : '#FFFFFF';
+  const textColor = isHighContrast
+    ? '#FFFFFF'
+    : isDarkMode
+      ? '#F8FAFC'
+      : '#1A1A1A';
+  const headingColor = isHighContrast
+    ? '#FFFFFF'
+    : isDarkMode
+      ? '#FFFFFF'
+      : '#0F172A';
+  const linkColor = isHighContrast
+    ? '#FFD700'
+    : isDarkMode
+      ? '#60A5FA'
+      : '#0F52BA';
 
   return `
     @font-face {
@@ -29,6 +50,10 @@ export const generateArticleStyles = (
       line-height: ${isDyslexiaMode ? 2.0 : 1.6} !important;
       margin: 0;
       padding: 0;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
       ${isDyslexiaMode ? `
         letter-spacing: 0.15em !important;
         word-spacing: 0.35em !important;
@@ -38,6 +63,8 @@ export const generateArticleStyles = (
       font-family: ${isDyslexiaMode ? DYSLEXIA_FONT_FAMILY : DEFAULT_FONT_FAMILY} !important;
       color: ${textColor} !important;
       background-color: transparent !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
       ${isDyslexiaMode ? `
         line-height: 2.0 !important;
         letter-spacing: 0.15em !important;
@@ -48,9 +75,13 @@ export const generateArticleStyles = (
       color: ${headingColor} !important;
       background-color: transparent !important;
       font-family: ${isDyslexiaMode ? DYSLEXIA_FONT_FAMILY : DEFAULT_FONT_FAMILY} !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
     }
     a {
       color: ${linkColor} !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
     }
     p, li, ul, ol, blockquote { 
       font-size: ${articleFontSize}px !important; 

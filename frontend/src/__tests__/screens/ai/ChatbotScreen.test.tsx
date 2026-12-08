@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from 'react';
-import {render, fireEvent} from '@testing-library/react-native';
+import {render, fireEvent, waitFor} from '@testing-library/react-native';
 
 import ChatbotScreen from '@/src/screens/ai/ChatbotScreen';
 
@@ -155,10 +155,10 @@ describe('ChatbotScreen', () => {
       />,
     );
 
-  it('renders the chatbot title and the default welcome message', () => {
-    const {getByText} = renderScreen();
+  it('renders the chatbot title and chat container', () => {
+    const {getByText, getByTestId} = renderScreen();
     expect(getByText('Care Companion AI')).toBeTruthy();
-    expect(getByText("Hello! 👋 I'm here to assist you. How can I help you today?")).toBeTruthy();
+    expect(getByTestId('mock-gifted-chat')).toBeTruthy();
   });
 
   it('shows the typing indicator and status when a message is pending', () => {
@@ -324,7 +324,7 @@ describe('ChatbotScreen', () => {
       expect.any(Object),
     );
   });
-  it('filters out previous days conversation logs and retains only today messages', () => {
+  it('loads and retains all previous conversation logs alongside the welcome message', () => {
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const today = new Date().toISOString();
 
@@ -346,13 +346,35 @@ describe('ChatbotScreen', () => {
       isLoading: false,
     });
 
-    const { getByText, queryByText } = renderScreen();
+    const { getByText } = renderScreen();
 
     // Default welcome message must be present
     expect(getByText("Hello! 👋 I'm here to assist you. How can I help you today?")).toBeTruthy();
     // Today's conversation must be present
     expect(getByText('Today active conversation')).toBeTruthy();
-    // Yesterday's conversation must have been cleared / filtered out
-    expect(queryByText('Yesterday old conversation')).toBeNull();
+    // Yesterday's conversation must be retained and loaded
+    expect(getByText('Yesterday old conversation')).toBeTruthy();
+  });
+
+  it('renders the HIPAA compliance badge and Safe Harbor advisory banner', () => {
+    const {getByText, getByTestId} = renderScreen();
+    expect(getByTestId('hipaa-header-badge')).toBeTruthy();
+    expect(getByText('HIPAA')).toBeTruthy();
+    expect(getByText('PHI de-identified under Safe Harbor. In emergencies, call 911.')).toBeTruthy();
+  });
+
+  it('opens HIPAA privacy modal when HIPAA badge is pressed', () => {
+    const {getByTestId, getByText} = renderScreen();
+    fireEvent.press(getByTestId('hipaa-header-badge'));
+    expect(getByText('HIPAA Privacy & Safeguards')).toBeTruthy();
+    expect(getByText('Safe Harbor De-Identification (§ 164.514)')).toBeTruthy();
+  });
+
+  it('opens chat actions menu when menu button is pressed', () => {
+    const {getByTestId, getByText} = renderScreen();
+    fireEvent.press(getByTestId('chat-menu-btn'));
+    expect(getByText('Chat & HIPAA Privacy Tasks')).toBeTruthy();
+    expect(getByTestId('action-export-chat')).toBeTruthy();
+    expect(getByTestId('action-clear-chat')).toBeTruthy();
   });
 });
